@@ -1,0 +1,6 @@
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://golden-heliotrope-bf261e.netlify.app/sitemap.xml
