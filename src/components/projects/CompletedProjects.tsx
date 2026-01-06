@@ -331,7 +331,19 @@ const CompletedProjects: React.FC = () => {
         )}
         
         {sortedCommercialProjects.length > 0 && (
-          <ProjectCategory title="Completed Commercial & Residential">
+          <ProjectCategory
+            title="Completed Commercial & Residential"
+            actions={(
+              <button
+                type="button"
+                onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+                className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200"
+                aria-label={`Sort completed projects by year ${sortOrder === 'desc' ? 'oldest first' : 'newest first'}`}
+              >
+                Sort: {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
+              </button>
+            )}
+          >
             {sortedCommercialProjects.map((project, index) => (
               <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div 

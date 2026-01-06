@@ -39,7 +39,7 @@ const PreloadLink: React.FC<PreloadLinkProps> = ({
       // First scroll to top instantly
       window.scrollTo({
         top: 0,
-        behavior: 'instant'
+        behavior: 'auto'
       });
       
       // Then navigate after a very short delay to ensure scroll completes first
