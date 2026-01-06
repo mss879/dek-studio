@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Wind, Zap, Droplet, Shield, Briefcase, Plus, Minus } from 'lucide-react';
 
 const ServicesSection: React.FC = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const services = [
     {

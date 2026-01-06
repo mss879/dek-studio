@@ -14,7 +14,7 @@ const Contact: React.FC = () => {
       <SEOHelmet 
         title="Contact Us" 
         description="Get in touch with DEK Studio to discuss your MEP project requirements. Contact our team in Sri Lanka, Maldives, Seychelles, or Kenya for expert MEP solutions."
-        canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/contact"
+        canonicalUrl="https://dek-studio.com/contact"
         keywords="contact MEP company, MEP consultation, MEP quote, MEP project inquiry, MEP services contact"
       />
       <Navbar />

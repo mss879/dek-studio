@@ -15,7 +15,7 @@ const AboutUs: React.FC = () => {
       <SEOHelmet 
         title="About Us" 
         description="Learn about DEK Studio's journey, vision, and the team behind our success in the MEP industry across Maldives, Seychelles, Kenya, and Sri Lanka."
-        canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/about"
+        canonicalUrl="https://dek-studio.com/about"
         keywords="MEP company, DEK Studio history, MEP team, MEP vision mission, MEP directors, MEP organization"
       />
       <Navbar />

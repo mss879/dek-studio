@@ -13,7 +13,7 @@ const Gallery: React.FC = () => {
       <SEOHelmet 
         title="Project Gallery" 
         description="Explore DEK Studio's portfolio of MEP projects through our gallery of completed and ongoing projects across Maldives, Seychelles, Kenya, and Sri Lanka."
-        canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/gallery"
+        canonicalUrl="https://dek-studio.com/gallery"
         keywords="MEP projects gallery, MEP construction photos, MEP installation images, construction portfolio, MEP project showcase"
       />
       <Navbar />

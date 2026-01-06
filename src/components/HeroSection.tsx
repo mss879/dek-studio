@@ -11,16 +11,67 @@ const slideImages = [
   "/hero slide 4.jpg"
 ];
 
-const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  onLoaded?: () => void;
+}
+
+const preloadImage = (src: string): Promise<void> => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+};
+
+const HeroSection: React.FC<HeroSectionProps> = ({ onLoaded }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [outgoingSlide, setOutgoingSlide] = useState<number | null>(null);
+  const [transitionOn, setTransitionOn] = useState(false);
+
+  // Signal when the hero has something ready to render
+  useEffect(() => {
+    let cancelled = false;
+
+    const run = async () => {
+      // Make sure at least the first slide is loaded before we remove the loader.
+      await preloadImage(slideImages[0]);
+      if (!cancelled) {
+        onLoaded?.();
+      }
+
+      // Warm the rest of the slides in the background.
+      slideImages.slice(1).forEach((src) => {
+        preloadImage(src);
+      });
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onLoaded]);
   
   // Function to switch to next slide
   const nextSlide = () => {
     if (isAnimating) return;
     setIsAnimating(true);
+
+    setOutgoingSlide(currentSlide);
+    setTransitionOn(false);
     setCurrentSlide((prev) => (prev === slideImages.length - 1 ? 0 : prev + 1));
-    setTimeout(() => setIsAnimating(false), 1500); // Longer transition for smoothness
+
+    // Start the opacity transition on the next frame
+    requestAnimationFrame(() => setTransitionOn(true));
+
+    // End transition
+    setTimeout(() => {
+      setOutgoingSlide(null);
+      setTransitionOn(false);
+      setIsAnimating(false);
+    }, 1100);
   };
   
   // Auto slideshow timer
@@ -36,24 +87,47 @@ const HeroSection: React.FC = () => {
     <div className="relative h-screen w-full overflow-hidden bg-black rounded-b-[2rem] md:rounded-b-[3rem] z-20 shadow-[0_35px_60px_-15px_rgba(0,0,0,0.8)]">
       {/* Slideshow container */}
       <div className="absolute inset-0 w-full h-full">
-        {slideImages.map((img, index) => (
-          <div 
-            key={index}
+        {outgoingSlide !== null && (
+          <div
             className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
-              index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
+              transitionOn ? 'opacity-0 z-0' : 'opacity-100 z-10'
             }`}
           >
-            <img 
-              src={img} 
-              alt={`Hero background ${index + 1}`} 
-              className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[8000ms] ease-linear ${
-                index === currentSlide ? "scale-110" : "scale-100"
-              }`}
+            <img
+              src={slideImages[outgoingSlide]}
+              alt={`Hero background ${outgoingSlide + 1}`}
+              className="absolute inset-0 w-full h-full object-cover"
+              decoding="async"
+              loading="eager"
+              width={1920}
+              height={1080}
+              sizes="100vw"
             />
-             {/* Gradient Overlay - adjusted for cleaner mobile view */}
-             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent sm:from-black/80 sm:via-black/50"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent sm:from-black/80 sm:via-black/50"></div>
           </div>
-        ))}
+        )}
+
+        <div
+          className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+            outgoingSlide !== null && !transitionOn ? 'opacity-0 z-0' : 'opacity-100 z-10'
+          }`}
+        >
+          <img
+            key={currentSlide}
+            src={slideImages[currentSlide]}
+            alt={`Hero background ${currentSlide + 1}`}
+            className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[8000ms] ease-linear ${
+              outgoingSlide === null ? 'scale-110' : transitionOn ? 'scale-110' : 'scale-100'
+            }`}
+            decoding="async"
+            loading="eager"
+            fetchPriority={currentSlide === 0 ? 'high' : 'auto'}
+            width={1920}
+            height={1080}
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-transparent sm:from-black/80 sm:via-black/50"></div>
+        </div>
       </div>
 
       {/* Slide indicators */}
@@ -64,8 +138,17 @@ const HeroSection: React.FC = () => {
             onClick={() => {
               if (isAnimating || index === currentSlide) return;
               setIsAnimating(true);
+              setOutgoingSlide(currentSlide);
+              setTransitionOn(false);
               setCurrentSlide(index);
-              setTimeout(() => setIsAnimating(false), 1500);
+
+              requestAnimationFrame(() => setTransitionOn(true));
+
+              setTimeout(() => {
+                setOutgoingSlide(null);
+                setTransitionOn(false);
+                setIsAnimating(false);
+              }, 1100);
             }}
             className={`h-1.5 transition-all duration-500 rounded-full cursor-pointer ${
               index === currentSlide 

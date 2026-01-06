@@ -13,7 +13,7 @@ const Projects: React.FC = () => {
       <SEOHelmet 
         title="Our Projects" 
         description="Discover DEK Studio's portfolio of completed and ongoing MEP projects across Maldives, Seychelles, Kenya, and Sri Lanka, showcasing our expertise in diverse sectors."
-        canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/projects"
+        canonicalUrl="https://dek-studio.com/projects"
         keywords="MEP projects, hotel MEP, resort MEP, commercial MEP, residential MEP, completed projects, ongoing projects"
       />
       <Navbar />

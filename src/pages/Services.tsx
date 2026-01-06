@@ -18,7 +18,7 @@ const Services: React.FC = () => {
       <SEOHelmet 
         title="Our Services" 
         description="Comprehensive MEP solutions including mechanical, electrical, plumbing, and fire protection services tailored to meet the unique requirements of your project."
-        canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/services"
+        canonicalUrl="https://dek-studio.com/services"
         keywords="MEP services, mechanical engineering, electrical engineering, plumbing services, fire protection, HVAC, building services, specialized engineering, aluminum fabrication, steel fabrication"
       />
       <Navbar />

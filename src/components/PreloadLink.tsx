@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, LinkProps, useNavigate } from 'react-router-dom';
+import { prefetchRoute } from '../lib/routePrefetch';
 
 interface PreloadLinkProps extends LinkProps {
   preloadDelay?: number;
@@ -17,24 +18,10 @@ const PreloadLink: React.FC<PreloadLinkProps> = ({
   
   const handlePrefetch = () => {
     if (prefetched) return;
-    
-    // Create a hidden iframe to preload the route
-    const iframe = document.createElement('iframe');
-    iframe.src = typeof to === 'string' ? to : '';
-    iframe.style.position = 'absolute';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = 'none';
-    iframe.style.visibility = 'hidden';
-    
-    document.body.appendChild(iframe);
-    
-    // Remove the iframe after it has loaded
-    iframe.onload = () => {
-      setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 100);
-    };
+
+    if (typeof to === 'string') {
+      prefetchRoute(to);
+    }
     
     setPrefetched(true);
   };

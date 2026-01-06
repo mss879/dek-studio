@@ -13,8 +13,8 @@ interface SEOHelmetProps {
 const SEOHelmet: React.FC<SEOHelmetProps> = ({
   title,
   description,
-  canonicalUrl = 'https://golden-heliotrope-bf261e.netlify.app/',
-  ogImage = 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2072&q=80',
+  canonicalUrl = 'https://dek-studio.com/',
+  ogImage = 'https://dek-studio.com/mechanical%20service.jpg',
   ogType = 'website',
   keywords = 'MEP, construction, mechanical, electrical, plumbing, engineering, Maldives, Seychelles, Kenya, Sri Lanka'
 }) => {
@@ -35,11 +35,11 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
       <meta property="og:image" content={ogImage} />
       
       {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content={canonicalUrl} />
-      <meta property="twitter:title" content={fullTitle} />
-      <meta property="twitter:description" content={description} />
-      <meta property="twitter:image" content={ogImage} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:url" content={canonicalUrl} />
+      <meta name="twitter:title" content={fullTitle} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={ogImage} />
       
       {/* Canonical URL */}
       <link rel="canonical" href={canonicalUrl} />

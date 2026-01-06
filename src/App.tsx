@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useCallback, useRef, useState, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -7,29 +7,42 @@ import StatsSection from './components/StatsSection';
 import FeaturedProjects from './components/FeaturedProjects';
 import ContactCTA from './components/ContactCTA';
 import Footer from './components/Footer';
-import AboutUs from './pages/AboutUs';
-import Gallery from './pages/Gallery';
-import Projects from './pages/Projects';
-import Services from './pages/Services';
-import Contact from './pages/Contact';
+import LoadingScreen from './components/LoadingScreen';
 import SEOHelmet from './components/SEOHelmet';
-import { preloadPages } from './lib/preload';
 import ScrollToTop from './components/ScrollToTop';
 
+const AboutUs = React.lazy(() => import('./pages/AboutUs'));
+const Gallery = React.lazy(() => import('./pages/Gallery'));
+const Projects = React.lazy(() => import('./pages/Projects'));
+const Services = React.lazy(() => import('./pages/Services'));
+const Contact = React.lazy(() => import('./pages/Contact'));
+
 function App() {
-  // Preload all page components when the app loads
+  const [isHeroLoading, setIsHeroLoading] = useState(true);
+  const heroLoadStartRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const hideLoaderTimeoutRef = useRef<number | null>(null);
+
+  const handleHeroLoaded = useCallback(() => {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const elapsedMs = now - heroLoadStartRef.current;
+    const minMs = 1000;
+    const remainingMs = Math.max(0, minMs - elapsedMs);
+
+    if (hideLoaderTimeoutRef.current) {
+      window.clearTimeout(hideLoaderTimeoutRef.current);
+    }
+
+    hideLoaderTimeoutRef.current = window.setTimeout(() => {
+      setIsHeroLoading(false);
+      hideLoaderTimeoutRef.current = null;
+    }, remainingMs);
+  }, []);
+
   useEffect(() => {
-    // Create hidden iframes to preload routes
-    const preloadRoutes = () => {
-      const routes = ['/about', '/gallery', '/projects', '/services', '/contact'];
-      preloadPages(routes);
-    };
-    
-    // Wait for the main page to load before preloading other routes
-    window.addEventListener('load', preloadRoutes);
-    
     return () => {
-      window.removeEventListener('load', preloadRoutes);
+      if (hideLoaderTimeoutRef.current) {
+        window.clearTimeout(hideLoaderTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -37,32 +50,35 @@ function App() {
     <Router>
       <ScrollToTop />
       <div className="min-h-screen bg-white">
-        <Routes>
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/" element={
-            <>
-              <SEOHelmet 
-                title="Leading Electro-Mechanical Construction Service Provider" 
-                description="DEK Studio (Pvt) Ltd is a client-oriented contracting company specializing in integrated Mechanical, Electrical, and Plumbing (MEP) services across Maldives, Seychelles, Kenya, and Sri Lanka."
-                canonicalUrl="https://golden-heliotrope-bf261e.netlify.app/"
-                keywords="MEP services, mechanical engineering, electrical engineering, plumbing services, construction, Maldives, Seychelles, Kenya, Sri Lanka"
-              />
-              <Navbar />
-              <main>
-                <HeroSection />
-                <ServicesSection />
-                <StatsSection />
-                <FeaturedProjects />
-                <ContactCTA />
-              </main>
-              <Footer />
-            </>
-          } />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/gallery" element={<Gallery />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/" element={
+              <>
+                <SEOHelmet 
+                  title="Leading Electro-Mechanical Construction Service Provider" 
+                  description="DEK Studio (Pvt) Ltd is a client-oriented contracting company specializing in integrated Mechanical, Electrical, and Plumbing (MEP) services across Maldives, Seychelles, Kenya, and Sri Lanka."
+                  canonicalUrl="https://dek-studio.com/"
+                  keywords="MEP services, mechanical engineering, electrical engineering, plumbing services, construction, Maldives, Seychelles, Kenya, Sri Lanka"
+                />
+                <LoadingScreen visible={isHeroLoading} />
+                <Navbar />
+                <main>
+                  <HeroSection onLoaded={handleHeroLoaded} />
+                  <ServicesSection />
+                  <StatsSection />
+                  <FeaturedProjects />
+                  <ContactCTA />
+                </main>
+                <Footer />
+              </>
+            } />
+          </Routes>
+        </Suspense>
       </div>
     </Router>
   );
