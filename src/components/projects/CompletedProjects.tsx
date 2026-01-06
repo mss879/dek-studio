@@ -7,6 +7,7 @@ import Lightbox from '../ui/Lightbox';
 
 const CompletedProjects: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
@@ -124,14 +125,14 @@ const CompletedProjects: React.FC = () => {
       completionYear: "2023"
     },
     {
-      title: "One & Only Reethi Rah",
+      title: "One & Only Reethi Rah - Tapasake Restaurant",
       location: "Maldives",
       images: ["/One & Only Reethi Rah.JPG", "/One & Only Reethi Rah (2).jpg"],
       category: "completed",
       completionYear: "2025"
     },
     {
-      title: "One and Only Reethi Rah - Mock Up Villas - 2025",
+      title: "One and Only Reethi Rah - Mock Up Villas",
       location: "Maldives",
       images: [
         "/One and Only Reethi Rah - Mock Up Villas - 2025/WhatsApp Image 2025-12-20 at 4.43.24 PM.jpeg",
@@ -142,7 +143,7 @@ const CompletedProjects: React.FC = () => {
       completionYear: "2025"
     },
     {
-      title: "Reethi Beach Resort Renovation - 2025",
+      title: "Reethi Beach Resort Renovation",
       location: "Maldives",
       images: [
         "/Reethi Beach Resort Renovation - 2025/WhatsApp Image 2025-09-09 at 1.43.58 PM.jpeg",
@@ -153,7 +154,7 @@ const CompletedProjects: React.FC = () => {
       completionYear: "2025"
     },
     {
-      title: "Robinson Maldives - 2025",
+      title: "Robinson Maldives - Water Villa & Public Area",
       location: "Maldives",
       images: [
         "/Robinson Maldives - 2025/1750934396905.jpg",
@@ -164,7 +165,7 @@ const CompletedProjects: React.FC = () => {
       completionYear: "2025"
     },
     {
-      title: "W Hotel Renovation - 2025",
+      title: "W Hotel Renovation",
       location: "Maldives",
       images: [
         "/W Hotel Renovation - 2025/WhatsApp Image 2025-01-30 at 11.51.39 PM.jpeg",
@@ -243,6 +244,24 @@ const CompletedProjects: React.FC = () => {
     ? commercialProjects 
     : [];
 
+  const compareByCompletionYear = (
+    a: { completionYear?: string; title: string },
+    b: { completionYear?: string; title: string }
+  ) => {
+    const yearA = Number.parseInt(a.completionYear ?? '', 10);
+    const yearB = Number.parseInt(b.completionYear ?? '', 10);
+    const safeYearA = Number.isFinite(yearA) ? yearA : 0;
+    const safeYearB = Number.isFinite(yearB) ? yearB : 0;
+
+    if (safeYearA !== safeYearB) {
+      return sortOrder === 'desc' ? safeYearB - safeYearA : safeYearA - safeYearB;
+    }
+    return a.title.localeCompare(b.title);
+  };
+
+  const sortedHotelProjects = [...filteredHotelProjects].sort(compareByCompletionYear);
+  const sortedCommercialProjects = [...filteredCommercialProjects].sort(compareByCompletionYear);
+
   const showOngoingProjects = activeFilter === 'all' || activeFilter === 'ongoing';
   
   return (
@@ -255,15 +274,29 @@ const CompletedProjects: React.FC = () => {
               Our portfolio of successfully delivered projects showcases our expertise and commitment to excellence in MEP solutions across various sectors.
             </p>
           </div>
-          
+
           <ProjectFilter activeFilter={activeFilter} setActiveFilter={setActiveFilter} />
         </div>
         
         {showOngoingProjects && <OngoingProjects />}
+
+        <div className={showOngoingProjects ? 'mt-12' : ''}>
         
-        {filteredHotelProjects.length > 0 && (
-          <ProjectCategory title="Completed Hotels & Resorts">
-            {filteredHotelProjects.map((project, index) => (
+        {sortedHotelProjects.length > 0 && (
+          <ProjectCategory
+            title="Completed Hotels & Resorts"
+            actions={(
+              <button
+                type="button"
+                onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+                className="px-4 py-2 rounded-md text-sm font-medium transition-colors bg-gray-100 text-gray-800 hover:bg-gray-200"
+                aria-label={`Sort completed projects by year ${sortOrder === 'desc' ? 'oldest first' : 'newest first'}`}
+              >
+                Sort: {sortOrder === 'desc' ? 'Newest' : 'Oldest'}
+              </button>
+            )}
+          >
+            {sortedHotelProjects.map((project, index) => (
               <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div 
                   className="relative h-48 overflow-hidden group cursor-pointer"
@@ -297,9 +330,9 @@ const CompletedProjects: React.FC = () => {
           </ProjectCategory>
         )}
         
-        {filteredCommercialProjects.length > 0 && (
+        {sortedCommercialProjects.length > 0 && (
           <ProjectCategory title="Completed Commercial & Residential">
-            {filteredCommercialProjects.map((project, index) => (
+            {sortedCommercialProjects.map((project, index) => (
               <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div 
                   className="relative h-48 overflow-hidden group cursor-pointer"
@@ -332,6 +365,7 @@ const CompletedProjects: React.FC = () => {
             ))}
           </ProjectCategory>
         )}
+        </div>
       </div>
 
       {/* Lightbox component */}
