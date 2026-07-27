@@ -15,7 +15,7 @@ const certifications: Certification[] = [
     alt: 'ISO 9001:2015 Quality Management System certificate',
     title: 'ISO 9001:2015',
     caption: 'Quality Management System',
-    imgClass: 'max-h-60 shadow-md rounded-sm',
+    imgClass: 'max-h-48 shadow-sm rounded-sm',
   },
   {
     image:
@@ -23,14 +23,14 @@ const certifications: Certification[] = [
     alt: 'CIDA Construction Industry Development Authority registration',
     title: 'CIDA',
     caption: 'Construction Industry Development Authority',
-    imgClass: 'max-h-32',
+    imgClass: 'max-h-24',
   },
   {
     image: '/Certifications and Memberships/CCI Gold Member.png',
     alt: 'CCI Gold Member of the Chamber of Construction Industry of Sri Lanka',
     title: 'CCI Gold Member',
     caption: 'Chamber of Construction Industry of Sri Lanka',
-    imgClass: 'max-h-40',
+    imgClass: 'max-h-28',
   },
 ];
 
@@ -44,13 +44,13 @@ const CertificationsSection: React.FC = () => {
           className="mb-16"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-center">
           {certifications.map((cert) => (
             <div
               key={cert.title}
-              className="flex flex-col items-center text-center bg-white rounded-xl border border-gray-200 shadow-sm p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-blue-300"
+              className="flex flex-col items-center text-center p-4 transition-transform duration-300 hover:-translate-y-1"
             >
-              <div className="h-64 w-full flex items-center justify-center mb-6">
+              <div className="h-48 w-full flex items-center justify-center mb-6">
                 <img
                   src={cert.image}
                   alt={cert.alt}
