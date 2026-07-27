@@ -8,7 +8,7 @@ const JourneySection: React.FC = () => {
           <div className="w-full lg:w-1/2">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6 relative inline-block">
               Our Journey
-              <div className="absolute -bottom-2 left-0 w-1/3 h-1 bg-blue-600 rounded-full"></div>
+              <div className="absolute -bottom-2 left-0 w-20 h-1 bg-blue-600 rounded-full"></div>
             </h2>
             <p className="text-lg text-gray-600 mb-6 text-justify">
               DEK Studio (Pvt) Ltd, as it is widely known in the Mechanical and Electrical Construction Sector, provides complete, Collaborative, End-to-End solutions, infusing life into new buildings and sustaining life in existing ones.
@@ -29,14 +29,14 @@ const JourneySection: React.FC = () => {
             <p className="text-lg text-gray-600 mb-6 text-justify">
               With projects spanning across the Maldives, Seychelles, Myanmar, Sri Lanka, and Kenya, DEK has established itself as one of the largest MEP service contractors in the region. Our in-house capabilities encompass the entire project lifecycle, from design and build to construction, commissioning, and ongoing service. Additionally, we now offer specialized engineering services, providing custom solutions for aluminum and steel fabrication to meet diverse architectural and structural requirements. At DEK, we work every day to provide innovative solutions and exceptional service to meet your ever-changing needs, ensuring quality and sustainability in every project we undertake.
             </p>
-            <div className="flex flex-wrap gap-6 mt-8">
-              <div className="flex items-center bg-blue-600 p-6 rounded-full shadow-md hover:shadow-blue-600/20 transition-transform hover:-translate-y-1 duration-300">
-                <span className="text-white text-2xl font-bold mr-3">21+</span>
-                <p className="text-white font-medium">Years of Experience</p>
+            <div className="grid grid-cols-2 gap-4 mt-8 w-fit">
+              <div className="flex items-center justify-center bg-blue-600 px-5 py-3 rounded-full shadow-md hover:shadow-blue-600/20 transition-transform hover:-translate-y-1 duration-300">
+                <span className="text-white text-xl font-bold mr-2">21+</span>
+                <p className="text-white text-sm font-medium whitespace-nowrap">Years of Experience</p>
               </div>
-              <div className="flex items-center bg-blue-600 p-6 rounded-full shadow-md hover:shadow-blue-600/20 transition-transform hover:-translate-y-1 duration-300">
-                <span className="text-white text-2xl font-bold mr-3">5</span>
-                <p className="text-white font-medium">Countries</p>
+              <div className="flex items-center justify-center bg-blue-600 px-5 py-3 rounded-full shadow-md hover:shadow-blue-600/20 transition-transform hover:-translate-y-1 duration-300">
+                <span className="text-white text-xl font-bold mr-2">5</span>
+                <p className="text-white text-sm font-medium whitespace-nowrap">Countries</p>
               </div>
               {/* Accident Hours section removed as requested */}
             </div>

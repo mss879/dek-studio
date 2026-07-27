@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback, useRef, useState, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import ServicesSection from './components/ServicesSection';
@@ -16,6 +16,7 @@ const Gallery = React.lazy(() => import('./pages/Gallery'));
 const Projects = React.lazy(() => import('./pages/Projects'));
 const Services = React.lazy(() => import('./pages/Services'));
 const Contact = React.lazy(() => import('./pages/Contact'));
+const Admin = React.lazy(() => import('./pages/Admin'));
 
 function App() {
   const [isHeroLoading, setIsHeroLoading] = useState(true);
@@ -57,6 +58,7 @@ function App() {
             <Route path="/projects" element={<Projects />} />
             <Route path="/services" element={<Services />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/" element={
               <>
                 <SEOHelmet 
@@ -77,6 +79,7 @@ function App() {
                 <Footer />
               </>
             } />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </div>

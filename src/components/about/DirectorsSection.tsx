@@ -1,4 +1,5 @@
 import React from 'react';
+import SectionHeading from './SectionHeading';
 
 interface Director {
   name: string;
@@ -38,12 +39,11 @@ const DirectorsSection: React.FC = () => {
   return (
     <section className="py-20">
       <div className="container mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Board of Directors</h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            Meet the leadership team guiding DEK Studio's vision and strategic direction.
-          </p>
-        </div>
+        <SectionHeading
+          title="Board of Directors"
+          subtitle="Meet the leadership team guiding DEK Studio's vision and strategic direction."
+          className="mb-16"
+        />
         
         {/* Single row layout for directors */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">

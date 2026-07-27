@@ -9,7 +9,10 @@ const TeamSection: React.FC = () => {
       <div className="container mx-auto px-6">
         <div className="flex flex-col lg:flex-row items-center gap-12">
           <div className="w-full lg:w-1/2">
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Team</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6 relative inline-block">
+              Our Team
+              <div className="absolute -bottom-2 left-0 w-20 h-1 bg-blue-600 rounded-full"></div>
+            </h2>
             <p className="text-lg text-gray-300 mb-6">
               Our skilled workforce, from engineers to project managers, is the backbone of DEK Studio. Supported by strong financial systems and client trust, we place the right team in the right place to ensure project success.
             </p>

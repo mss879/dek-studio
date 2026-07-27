@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ProjectCategory from './ProjectCategory';
 import ProjectFilter from './ProjectFilter';
 import OngoingProjects from './OngoingProjects';
 import ProjectImageHover from './ProjectImageHover';
 import Lightbox from '../ui/Lightbox';
+import { fetchCompletedProjects, type CompletedProject } from '../../lib/projects';
+
+/** Unified shape used to render both hard-coded and backend completed projects. */
+interface DisplayProject {
+  key: string;
+  title: string;
+  location: string;
+  images: string[];
+  completionYear?: string;
+}
 
 const CompletedProjects: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('all');
@@ -11,7 +21,18 @@ const CompletedProjects: React.FC = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
-  
+  const [backendProjects, setBackendProjects] = useState<CompletedProject[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchCompletedProjects().then((rows) => {
+      if (active) setBackendProjects(rows);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const openLightbox = (images: string[], startIndex: number = 0) => {
     setGalleryImages(images);
     setCurrentImageIndex(startIndex);
@@ -236,13 +257,7 @@ const CompletedProjects: React.FC = () => {
     }
   ];
 
-  const filteredHotelProjects = activeFilter === 'all' || activeFilter === 'completed'
-    ? hotelProjects 
-    : [];
-
-  const filteredCommercialProjects = activeFilter === 'all' || activeFilter === 'completed'
-    ? commercialProjects 
-    : [];
+  const showCompleted = activeFilter === 'all' || activeFilter === 'completed';
 
   const compareByCompletionYear = (
     a: { completionYear?: string; title: string },
@@ -259,8 +274,44 @@ const CompletedProjects: React.FC = () => {
     return a.title.localeCompare(b.title);
   };
 
-  const sortedHotelProjects = [...filteredHotelProjects].sort(compareByCompletionYear);
-  const sortedCommercialProjects = [...filteredCommercialProjects].sort(compareByCompletionYear);
+  // Backend projects are pinned ON TOP of the hard-coded portfolio; the sort
+  // toggle orders each group internally by completion year.
+  const backendToDisplay = (section: 'hotel' | 'commercial'): DisplayProject[] =>
+    backendProjects
+      .filter((p) => p.section === section && p.images.length > 0)
+      .map((p) => ({
+        key: `db-${p.id}`,
+        title: p.title,
+        location: p.location,
+        images: p.images,
+        completionYear: p.completionYear,
+      }));
+
+  const hardcodedToDisplay = (
+    list: { title: string; location: string; images: string[]; completionYear?: string }[],
+    section: string
+  ): DisplayProject[] =>
+    list.map((p, i) => ({
+      key: `hc-${section}-${i}-${p.title}`,
+      title: p.title,
+      location: p.location,
+      images: p.images,
+      completionYear: p.completionYear,
+    }));
+
+  const sortedHotelProjects: DisplayProject[] = showCompleted
+    ? [
+        ...backendToDisplay('hotel').sort(compareByCompletionYear),
+        ...hardcodedToDisplay(hotelProjects, 'hotel').sort(compareByCompletionYear),
+      ]
+    : [];
+
+  const sortedCommercialProjects: DisplayProject[] = showCompleted
+    ? [
+        ...backendToDisplay('commercial').sort(compareByCompletionYear),
+        ...hardcodedToDisplay(commercialProjects, 'commercial').sort(compareByCompletionYear),
+      ]
+    : [];
 
   const showOngoingProjects = activeFilter === 'all' || activeFilter === 'ongoing';
   
@@ -296,8 +347,8 @@ const CompletedProjects: React.FC = () => {
               </button>
             )}
           >
-            {sortedHotelProjects.map((project, index) => (
-              <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
+            {sortedHotelProjects.map((project) => (
+              <div key={project.key} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div 
                   className="relative h-48 overflow-hidden group cursor-pointer"
                   onClick={() => openLightbox(project.images)}
@@ -344,8 +395,8 @@ const CompletedProjects: React.FC = () => {
               </button>
             )}
           >
-            {sortedCommercialProjects.map((project, index) => (
-              <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
+            {sortedCommercialProjects.map((project) => (
+              <div key={project.key} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
                 <div 
                   className="relative h-48 overflow-hidden group cursor-pointer"
                   onClick={() => openLightbox(project.images)}

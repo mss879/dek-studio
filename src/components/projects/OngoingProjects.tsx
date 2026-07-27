@@ -1,20 +1,45 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MapPin, Clock } from 'lucide-react';
 import ProjectImageHover from './ProjectImageHover';
 import Lightbox from '../ui/Lightbox';
+import { fetchOngoingProjects, type OngoingProject } from '../../lib/projects';
 
-interface OngoingProject {
-  title: string;
-  location: string;
-  country: string;
-  images: string[];
-  progress: number;
-}
+/**
+ * Fallback shown only when the backend has no ongoing projects (e.g. Supabase
+ * not configured, or the seed migration not yet applied). Once the project is
+ * seeded in the database, the backend copy — whose progress is editable from
+ * the Supabase dashboard — supersedes this.
+ */
+const FALLBACK_ONGOING: OngoingProject[] = [
+  {
+    id: 'fallback-reethi-villas-ph2',
+    title: 'One and Only Reethi Rah - Villas (Phase II)',
+    location: 'Villas (Phase II)',
+    country: 'Maldives',
+    images: [
+      '/One and Only Reethi Rah - Villas (Phase II) - 3%25/WhatsApp Image 2025-12-20 at 4.43.22 PM (1).jpeg',
+    ],
+    progress: 3,
+  },
+];
 
 const OngoingProjects: React.FC = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [projects, setProjects] = useState<OngoingProject[]>(FALLBACK_ONGOING);
+
+  useEffect(() => {
+    let active = true;
+    fetchOngoingProjects().then((backend) => {
+      if (!active) return;
+      // Backend projects (with editable progress) supersede the fallback.
+      if (backend.length > 0) setProjects(backend);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const openLightbox = (images: string[], startIndex: number = 0) => {
     setGalleryImages(images);
@@ -22,17 +47,7 @@ const OngoingProjects: React.FC = () => {
     setLightboxOpen(true);
   };
 
-  const projects: OngoingProject[] = [
-    {
-      title: "One and Only Reethi Rah - Villas (Phase II)",
-      location: "Villas (Phase II)",
-      country: "Maldives",
-      images: [
-        "/One and Only Reethi Rah - Villas (Phase II) - 3%25/WhatsApp Image 2025-12-20 at 4.43.22 PM (1).jpeg"
-      ],
-      progress: 3
-    }
-  ];
+  if (projects.length === 0) return null;
 
   return (
     <section className="py-20 bg-white">
@@ -45,8 +60,8 @@ const OngoingProjects: React.FC = () => {
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <div key={index} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
+          {projects.map((project) => (
+            <div key={project.id} className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">
               <div 
                 className="relative h-48 overflow-hidden group cursor-pointer"
                 onClick={() => openLightbox(project.images)}

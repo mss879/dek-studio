@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Clock } from 'lucide-react';
 import Lightbox from '../ui/Lightbox';
+import { fetchCompletedProjects, completedProjectsToGalleryImages } from '../../lib/projects';
 
 interface GalleryImage {
-  id: number;
+  id: number | string;
   src: string;
   alt: string;
   category: string;
@@ -18,6 +19,9 @@ const GalleryGrid: React.FC = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
+  // Snapshot of image srcs taken when the lightbox opens, so a late backend
+  // fetch (which prepends images) can't shift the image being viewed.
+  const [lightboxImages, setLightboxImages] = useState<string[]>([]);
   
   useEffect(() => {
     // Initialize gallery images
@@ -477,6 +481,25 @@ const GalleryGrid: React.FC = () => {
     ]);
   }, []);
 
+  // Prepend backend-managed completed projects (flagged show_in_gallery) on top
+  // of the hard-coded gallery. Falls back gracefully when Supabase is absent.
+  useEffect(() => {
+    let active = true;
+    fetchCompletedProjects().then((rows) => {
+      if (!active) return;
+      const dbImages = completedProjectsToGalleryImages(rows);
+      if (dbImages.length === 0) return;
+      setGalleryImages((prev) => {
+        const existing = new Set(prev.map((img) => String(img.id)));
+        const fresh = dbImages.filter((img) => !existing.has(String(img.id)));
+        return [...fresh, ...prev];
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Simulate loading of images
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -499,8 +522,10 @@ const GalleryGrid: React.FC = () => {
     ? galleryImages 
     : galleryImages.filter(image => image.category === activeFilter);
 
-  // Open lightbox with the clicked image
+  // Open lightbox with the clicked image. Snapshot the current filtered srcs so
+  // the viewer stays stable even if the backend fetch resolves afterwards.
   const openLightbox = (index: number) => {
+    setLightboxImages(filteredImages.map((img) => img.src));
     setCurrentImageIndex(index);
     setLightboxOpen(true);
   };
@@ -616,10 +641,10 @@ const GalleryGrid: React.FC = () => {
       </div>
 
       {/* Lightbox component */}
-      <Lightbox 
+      <Lightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        images={filteredImages.map(img => img.src)}
+        images={lightboxImages}
         currentIndex={currentImageIndex}
         setCurrentIndex={setCurrentImageIndex}
       />

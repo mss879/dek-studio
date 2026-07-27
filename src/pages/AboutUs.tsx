@@ -4,6 +4,8 @@ import Footer from '../components/Footer';
 import AboutHero from '../components/about/AboutHero';
 import JourneySection from '../components/about/JourneySection';
 import VisionMissionSection from '../components/about/VisionMissionSection';
+import QualityPolicySection from '../components/about/QualityPolicySection';
+import CertificationsSection from '../components/about/CertificationsSection';
 import DirectorsSection from '../components/about/DirectorsSection';
 import TeamSection from '../components/about/TeamSection';
 import AboutCTA from '../components/about/AboutCTA';
@@ -22,6 +24,8 @@ const AboutUs: React.FC = () => {
       <AboutHero />
       <JourneySection />
       <VisionMissionSection />
+      <QualityPolicySection />
+      <CertificationsSection />
       <DirectorsSection />
       <TeamSection />
       <AboutCTA />
