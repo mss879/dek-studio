@@ -160,3 +160,28 @@ export async function uploadProjectImage(file: File): Promise<string> {
   const { data } = client.storage.from(PROJECT_IMAGES_BUCKET).getPublicUrl(path);
   return data.publicUrl;
 }
+
+// --- Overview ----------------------------------------------------------------
+
+export interface OverviewCounts {
+  ongoing: number | null;
+  completed: number | null;
+  vacancies: number | null;
+  applications: number | null;
+}
+
+/** Row counts only. A table that cannot be read shows as unavailable, not zero. */
+export async function overviewCounts(): Promise<OverviewCounts> {
+  const client = requireClient();
+  const count = async (table: string) => {
+    const { count: total, error } = await client.from(table).select('id', { count: 'exact', head: true });
+    return error ? null : total;
+  };
+  const [ongoing, completed, vacancies, applications] = await Promise.all([
+    count('ongoing_projects'),
+    count('completed_projects'),
+    count('open_vacancies'),
+    count('job_applications'),
+  ]);
+  return { ongoing, completed, vacancies, applications };
+}

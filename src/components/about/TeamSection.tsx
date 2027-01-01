@@ -42,7 +42,7 @@ const TeamSection: React.FC = () => {
                 </div>
               </div>
             </div>
-            <PreloadLink to="/contact">
+            <PreloadLink to="/careers">
               <ShimmerButton 
                 background="rgba(37, 99, 235, 1)" 
                 shimmerColor="#ffffff" 

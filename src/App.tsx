@@ -15,6 +15,7 @@ const AboutUs = React.lazy(() => import('./pages/AboutUs'));
 const Gallery = React.lazy(() => import('./pages/Gallery'));
 const Projects = React.lazy(() => import('./pages/Projects'));
 const Services = React.lazy(() => import('./pages/Services'));
+const Careers = React.lazy(() => import('./pages/Careers'));
 const Contact = React.lazy(() => import('./pages/Contact'));
 const Admin = React.lazy(() => import('./pages/Admin'));
 
@@ -57,8 +58,9 @@ function App() {
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/*" element={<Admin />} />
             <Route path="/" element={
               <>
                 <SEOHelmet 

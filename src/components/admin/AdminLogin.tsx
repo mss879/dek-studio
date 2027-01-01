@@ -30,7 +30,7 @@ const AdminLogin: React.FC = () => {
             <Lock className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-xl font-bold text-gray-900">DEK Studio Admin</h1>
-          <p className="text-sm text-gray-500 mt-1">Sign in to manage projects</p>
+          <p className="text-sm text-gray-500 mt-1">Sign in to manage projects and careers</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -76,7 +76,7 @@ const AdminLogin: React.FC = () => {
         </form>
 
         <p className="text-xs text-gray-400 mt-6 text-center">
-          Create admin users in Supabase → Authentication → Users.
+          Access is limited to authorized DEK Studio administrators.
         </p>
       </div>
     </div>

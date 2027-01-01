@@ -2,10 +2,6 @@ import React from 'react';
 import { MapPin, Mail, Phone, ExternalLink } from 'lucide-react';
 
 const ContactMap: React.FC = () => {
-  // DEK Studio precise coordinates (corrected)
-  const latitude = 6.9091361;
-  const longitude = 79.8616757;
-
   return (
     <section className="py-24 bg-white">
       <div className="container mx-auto px-6">

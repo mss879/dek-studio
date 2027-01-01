@@ -13,7 +13,6 @@ interface BentoCardProps extends ComponentPropsWithoutRef<"div"> {
   className?: string;
   href?: string;
   cta?: string;
-  background?: ReactNode;
   image?: string;
 }
 
@@ -38,7 +37,6 @@ export const BentoCard = ({
   className,
   href,
   cta = "Learn more",
-  background,
   image,
   ...props
 }: BentoCardProps) => (

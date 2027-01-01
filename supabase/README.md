@@ -1,8 +1,30 @@
 # DEK Studio — Supabase backend
 
-Only **new** projects live in Supabase. The large existing portfolio stays
+For the project portfolio, only **new** projects live in Supabase. The large existing portfolio stays
 hard-coded in the frontend to keep backend storage minimal. Anything you add in
-Supabase is rendered **on top of** the hard-coded content.
+the project tables is rendered **on top of** the hard-coded content.
+
+## Careers setup
+
+For an existing DEK Studio instance with migration `0001_init_projects.sql` and its admin allowlist, run only the [careers migration](migrations/20261230085851_careers.sql) in the target Supabase project's SQL Editor. It is transactional and safe to rerun. It needs PostgreSQL 15 or later, the existing `is_admin()` and `set_updated_at()` helpers and the standard Supabase Storage schema. No sample vacancies or applications are added.
+
+From the repo root, sign in to the Supabase CLI with an account that can deploy to the same project as `VITE_SUPABASE_URL`. Deploy the public upload handler before releasing the frontend.
+
+```sh
+supabase functions deploy apply-vacancy --project-ref covnvrlnkkgrbytlcmrj --use-api --no-verify-jwt
+```
+
+The project reference above matches this checkout at handoff. Replace it for a different environment. The browser sends a form to `apply-vacancy`. It is public so applicants can apply without a password. Only this function uses the server key provided by Supabase. Never put it in Vite or Netlify's public build variables. Keep the existing URL and anon key. No mail provider, new browser keys or public file URLs are needed. Deploy the website using its usual Netlify build after both backend steps.
+
+1. In `/admin/careers`, select **New vacancy**. Enter a title, location, employment type and description. Optionally add requirements and a closing date. Select **Published** to accept applications. Draft and closed jobs remain private. Closing dates run through the end of the selected date in Asia/Colombo.
+2. Open `/careers` in a private browser session, expand the role and select **Apply now**. Test with a synthetic PDF. The first submission for each email and job wins. Repeating a successful upload preserves the original. A timed-out upload can be retried after five minutes if still incomplete.
+3. In the vacancy's **Applications** view, verify the contact details, note and downloaded PDF. Confirm the private `career-cvs` bucket only allows admin downloads. Sign out and verify that no file can be retrieved without authorization. Close the job, confirm it disappears, then remove the test application before deleting the test job.
+4. Review storage usage and agree a retention period with the client. Closing a role keeps its applications. **Remove** permanently deletes the CV and record, with a confirmation. Use Storage APIs for files. An interrupted removal may leave an incomplete record. Refresh and remove it after the recovery window.
+
+The form accepts one PDF up to 5 MiB. The Edge Function checks type, extension, size and PDF markers. It does not scan for malware. Use a maintained PDF viewer and treat all uploads as untrusted. The server limits each job to 20 new applications per rolling minute. Monitor abuse and quota usage, especially on the free plan. Uploaded files count toward Storage and downloads toward bandwidth.
+
+If release verification fails, keep vacancies in draft or closed and roll back the frontend. Preserve applicant records and the private bucket. Do not drop the tables or expose the files.
+
 
 ## What is backend-managed
 

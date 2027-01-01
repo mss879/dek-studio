@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Menu, LayoutGrid } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, LayoutGrid } from 'lucide-react';
 import { ShimmerButton } from './ui/shimmer-button';
 import PreloadLink from './PreloadLink';
 import { useLocation } from 'react-router-dom';
@@ -99,6 +99,15 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 onClick={onClose}
               >
                 Gallery
+              </PreloadLink>
+            </li>
+            <li>
+              <PreloadLink
+                to="/careers"
+                className={`block text-2xl font-medium ${location.pathname === '/careers' ? 'text-blue-400' : 'text-white hover:text-blue-400'} transition-colors`}
+                onClick={onClose}
+              >
+                Careers
               </PreloadLink>
             </li>
             <li>

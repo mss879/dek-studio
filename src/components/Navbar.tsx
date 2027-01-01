@@ -70,6 +70,13 @@ const NavLinks: React.FC<NavLinksProps> = ({ textColor = "text-black" }) => {
         <span>Gallery</span>
         <span className={`absolute -bottom-1 left-0 h-0.5 bg-blue-600 transition-all duration-300 ${location.pathname === '/gallery' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
       </PreloadLink>
+      <PreloadLink
+        to="/careers"
+        className={`font-medium transition-colors relative group ${textColor} text-sm lg:text-base ${location.pathname === '/careers' ? 'text-blue-600' : ''}`}
+      >
+        <span>Careers</span>
+        <span className={`absolute -bottom-1 left-0 h-0.5 bg-blue-600 transition-all duration-300 ${location.pathname === '/careers' ? 'w-full' : 'w-0 group-hover:w-full'}`}></span>
+      </PreloadLink>
     </>
   );
 };
@@ -119,23 +126,6 @@ const SocialLinks: React.FC<SocialLinksProps> = ({ linkClassName = "text-white" 
 
 const Navbar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const location = useLocation();
-
-  // Handle scroll event to change navbar appearance
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   // Handle mobile menu ESC key and body scroll
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
@@ -186,18 +176,18 @@ const Navbar: React.FC = () => {
             </div>
             
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-4 lg:space-x-8">
+            <div className="hidden lg:flex items-center space-x-4 xl:space-x-8">
               <NavLinks textColor="text-black" />
             </div>
             
             <div className="flex items-center">
               {/* Desktop Social Links & CTA */}
-              <div className="hidden md:flex items-center space-x-3 lg:space-x-6">
-                <div className="hidden md:flex items-center space-x-3 lg:space-x-4">
+              <div className="hidden lg:flex items-center space-x-3 lg:space-x-6">
+                <div className="hidden lg:flex items-center space-x-3 lg:space-x-4">
                   <SocialLinks linkClassName="text-black" />
                 </div>
                 
-                <div className="hidden md:block">
+                <div className="hidden lg:block">
                   <ShimmerButton 
                     background="rgba(37, 99, 235, 1)" 
                     shimmerColor="#ffffff" 
@@ -217,7 +207,7 @@ const Navbar: React.FC = () => {
               
               {/* Mobile menu button */}
               <button 
-                className="md:hidden p-1.5 sm:p-2 rounded-full bg-blue-600 backdrop-blur-md text-white hover:bg-blue-700 transition-colors shadow-md"
+                className="lg:hidden p-1.5 sm:p-2 rounded-full bg-blue-600 backdrop-blur-md text-white hover:bg-blue-700 transition-colors shadow-md"
                 onClick={() => setIsMenuOpen(true)}
                 aria-label="Open menu"
               >
@@ -231,7 +221,7 @@ const Navbar: React.FC = () => {
       {/* Mobile menu */}
       <div 
         className={`fixed inset-0 z-50 bg-black/70 backdrop-blur-md transition-opacity duration-300 ${
-          isMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          isMenuOpen ? 'opacity-100' : 'invisible opacity-0 pointer-events-none'
         }`}
         onClick={handleBackdropClick}
       >
@@ -240,7 +230,7 @@ const Navbar: React.FC = () => {
             isMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
-          <div className="p-6 h-full flex flex-col">
+          <div className="p-6 h-full overflow-y-auto flex flex-col">
             <div className="flex justify-between items-center mb-8">
               <PreloadLink to="/" onClick={() => setIsMenuOpen(false)}>
                 <img 
@@ -267,6 +257,7 @@ const Navbar: React.FC = () => {
               <MobileNavLink to="/services" label="Our Services" onClick={() => setIsMenuOpen(false)} />
               <MobileNavLink to="/projects" label="Projects" onClick={() => setIsMenuOpen(false)} />
               <MobileNavLink to="/gallery" label="Gallery" onClick={() => setIsMenuOpen(false)} />
+              <MobileNavLink to="/careers" label="Careers" onClick={() => setIsMenuOpen(false)} />
             </nav>
             
             <div className="flex items-center justify-center space-x-6 mb-8">

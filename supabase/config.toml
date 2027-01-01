@@ -1,0 +1,5 @@
+project_id = "dek-studio"
+
+# The application form is public. Only the server can write applications or files.
+[functions.apply-vacancy]
+verify_jwt = false

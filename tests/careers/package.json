@@ -1,0 +1,9 @@
+{
+  "name": "dek-careers-tests",
+  "private": true,
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.62.1"
+  }
+}

@@ -17,7 +17,6 @@ const useCounter = (end: number, duration: number = 2000) => {
     let startTimestamp: number | null = null;
     let animationFrameId: number;
     const observedElement = elementRef.current; // Capture for use in observer and cleanup
-    let observer: IntersectionObserver | undefined;
 
     const step = (timestamp: number) => {
       if (!startTimestamp) {
@@ -31,7 +30,7 @@ const useCounter = (end: number, duration: number = 2000) => {
       }
     };
 
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries, obsInstance) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {

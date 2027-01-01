@@ -18,8 +18,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   description, 
   mainImage, 
   hoverImage,
-  isMainContractor = false,
-  category
+  isMainContractor = false
 }) => {
   return (
     <div className="bg-white rounded-lg overflow-hidden shadow-lg border border-gray-100 transition-transform duration-300 hover:shadow-xl hover:-translate-y-1">

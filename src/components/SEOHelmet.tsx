@@ -8,6 +8,8 @@ interface SEOHelmetProps {
   ogImage?: string;
   ogType?: string;
   keywords?: string;
+  /** Keep private screens out of search results. */
+  noIndex?: boolean;
 }
 
 const SEOHelmet: React.FC<SEOHelmetProps> = ({
@@ -16,7 +18,8 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
   canonicalUrl = 'https://dek-studio.com/',
   ogImage = 'https://dek-studio.com/mechanical%20service.jpg',
   ogType = 'website',
-  keywords = 'MEP, construction, mechanical, electrical, plumbing, engineering, Maldives, Seychelles, Kenya, Sri Lanka'
+  keywords = 'MEP, construction, mechanical, electrical, plumbing, engineering, Maldives, Seychelles, Kenya, Sri Lanka',
+  noIndex = false
 }) => {
   // Construct the full title with brand name
   const fullTitle = `${title} | DEK Studio`;
@@ -24,6 +27,7 @@ const SEOHelmet: React.FC<SEOHelmetProps> = ({
   return (
     <Helmet>
       <title>{fullTitle}</title>
+      {noIndex && <meta name="robots" content="noindex, nofollow" />}
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       

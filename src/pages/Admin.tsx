@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { LogOut, Loader2, ExternalLink } from 'lucide-react';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { Loader2 } from 'lucide-react';
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import AdminShell from '../components/admin/AdminShell';
+import AdminOverview from '../components/admin/AdminOverview';
+import CareersManager from '../components/admin/CareersManager';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { getSession, onAuthChange, signOut } from '../lib/admin';
 import AdminLogin from '../components/admin/AdminLogin';
 import OngoingManager from '../components/admin/OngoingManager';
@@ -11,6 +15,27 @@ import SEOHelmet from '../components/SEOHelmet';
 const Admin: React.FC = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+
+  const [params] = useSearchParams();
+  const oldCareersLink = params.get('tab') === 'careers';
+  const { pathname } = useLocation();
+  const [access, setAccess] = useState('checking');
+  const [retry, setRetry] = useState(0);
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    if (!userId || !supabase) {
+      setAccess('checking');
+      return;
+    }
+    let active = true;
+    supabase.rpc('is_admin').then(({ data, error }) => {
+      if (active) setAccess(error ? 'error' : data === true ? userId : 'denied');
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, retry, pathname]);
 
   useEffect(() => {
     let active = true;
@@ -30,8 +55,9 @@ const Admin: React.FC = () => {
     <div className="min-h-screen bg-gray-50">
       <SEOHelmet
         title="Admin"
-        description="DEK Studio project administration."
-        canonicalUrl="https://dek-studio.com/admin"
+        description="DEK Studio project and careers administration."
+        canonicalUrl="https://www.dek-studio.com/admin"
+        noIndex
       />
 
       {!isSupabaseConfigured ? (
@@ -50,39 +76,42 @@ const Admin: React.FC = () => {
         </div>
       ) : !session ? (
         <AdminLogin />
-      ) : (
-        <>
-          <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
-            <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-              <div>
-                <h1 className="text-lg font-bold text-gray-900">DEK Studio — Project Admin</h1>
-                <p className="text-xs text-gray-500">{session.user.email}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href="/projects"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-100"
-                >
-                  View site <ExternalLink className="w-4 h-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => signOut()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium bg-gray-100 text-gray-800 hover:bg-gray-200"
-                >
-                  <LogOut className="w-4 h-4" /> Sign out
-                </button>
-              </div>
+      ) : access !== userId ? (
+        <main className="flex min-h-screen items-center justify-center p-6">
+          {access === 'error' || access === 'denied' ? (
+            <div className="space-y-4 text-center">
+              <p role="alert">
+                {access === 'denied'
+                  ? 'This account does not have administrator access.'
+                  : 'Could not verify your access.'}
+              </p>
+              <button
+                className="mr-5 text-blue-700"
+                onClick={() => {
+                  setAccess('checking');
+                  setRetry((n) => n + 1);
+                }}
+              >
+                Retry
+              </button>
+              <button className="underline" onClick={() => signOut()}>
+                Sign out
+              </button>
             </div>
-          </header>
-
-          <main className="max-w-5xl mx-auto px-6 py-8 space-y-8">
-            <OngoingManager />
-            <CompletedManager />
-          </main>
-        </>
+          ) : (
+            <p role="status">Checking access…</p>
+          )}
+        </main>
+      ) : (
+        <AdminShell email={session.user.email}>
+          <Routes>
+            <Route index element={oldCareersLink ? <Navigate to="/admin/careers" replace /> : <AdminOverview />} />
+            <Route path="ongoing-projects" element={<OngoingManager />} />
+            <Route path="completed-projects" element={<CompletedManager />} />
+            <Route path="careers" element={<CareersManager />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </AdminShell>
       )}
     </div>
   );

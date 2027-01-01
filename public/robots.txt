@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://golden-heliotrope-bf261e.netlify.app/sitemap.xml
+Sitemap: https://www.dek-studio.com/sitemap.xml

@@ -41,6 +41,7 @@ const Footer: React.FC = () => {
               <li><PreloadLink to="/about" className="text-gray-400 hover:text-blue-400 transition-colors">About Us</PreloadLink></li>
               <li><PreloadLink to="/services" className="text-gray-400 hover:text-blue-400 transition-colors">Services</PreloadLink></li>
               <li><PreloadLink to="/projects" className="text-gray-400 hover:text-blue-400 transition-colors">Projects</PreloadLink></li>
+              <li><PreloadLink to="/careers" className="text-gray-400 hover:text-blue-400 transition-colors">Careers</PreloadLink></li>
               <li><PreloadLink to="/contact" className="text-gray-400 hover:text-blue-400 transition-colors">Contact</PreloadLink></li>
             </ul>
           </div>

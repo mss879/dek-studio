@@ -5,6 +5,7 @@ const ROUTE_IMPORTERS: Record<string, RouteImporter> = {
   '/gallery': () => import('../pages/Gallery'),
   '/projects': () => import('../pages/Projects'),
   '/services': () => import('../pages/Services'),
+  '/careers': () => import('../pages/Careers'),
   '/contact': () => import('../pages/Contact'),
 };
 
