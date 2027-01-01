@@ -31,7 +31,9 @@ done
 initdb -D "$QA/db" -A trust -E UTF8 --locale=C > "$QA/init.log"
 pg_ctl -D "$QA/db" -o "-k $QA -p $PGPORT -h ''" -l "$QA/db.log" start
 psql -Xq -v ON_ERROR_STOP=1 -f tests/careers/bootstrap.sql -f tests/careers/policies.sql
-echo 'PASS C03 C05 C06 C07 C08 schema, repeat migration, role isolation, stale reservations, deletion and throttling' > "$QA/results.log"
+createdb careers_standalone
+psql -Xq -d careers_standalone -v ON_ERROR_STOP=1 -v standalone=1 -f tests/careers/bootstrap.sql -f tests/careers/policies.sql
+echo 'PASS C03 C05 C06 C07 C08 standalone and existing schema, repeat migration, role isolation, stale reservations, deletion and throttling' > "$QA/results.log"
 bash tests/careers/serve.sh &
 server=$!
 for port in 56270 56271 56272; do

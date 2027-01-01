@@ -1,5 +1,52 @@
--- Run after 0001_init_projects.sql. No seed jobs, public uploads or public CV URLs.
+-- DEK Studio Careers. Run the entire file in the Supabase SQL Editor.
+-- If the admin is not already allowlisted, replace null below with their
+-- quoted UUID from Authentication > Users, in the SQL Editor only.
 begin;
+
+do $setup$
+declare
+  admin_user_id uuid := null;
+begin
+  -- Older project installations may lack one or both helpers from 0001.
+  -- Preserve existing implementations and never infer admins from sign-ins.
+  if to_regprocedure('public.set_updated_at()') is null then
+    create function public.set_updated_at() returns trigger
+    language plpgsql set search_path = '' as $trigger$
+    begin
+      new.updated_at = now();
+      return new;
+    end;
+    $trigger$;
+  end if;
+
+  if to_regprocedure('public.is_admin()') is null then
+    create table if not exists public.admins (
+      user_id uuid primary key references auth.users(id) on delete cascade,
+      created_at timestamptz not null default now()
+    );
+    alter table public.admins enable row level security;
+    revoke all on public.admins from public, anon, authenticated;
+    grant select (user_id) on public.admins to authenticated;
+    drop policy if exists "Check own admin membership" on public.admins;
+    create policy "Check own admin membership" on public.admins
+      for select to authenticated using (user_id = (select auth.uid()));
+
+    create function public.is_admin() returns boolean
+    language sql stable security invoker set search_path = '' as $check$
+      select exists (select 1 from public.admins where user_id = (select auth.uid()));
+    $check$;
+    revoke all on function public.is_admin() from public, anon;
+  end if;
+
+  if admin_user_id is not null then
+    if not exists (select 1 from auth.users where id = admin_user_id) then
+      raise exception 'Admin UUID not found in Authentication > Users for this project.';
+    end if;
+    insert into public.admins (user_id) values (admin_user_id)
+      on conflict (user_id) do nothing;
+  end if;
+end;
+$setup$;
 
 create table if not exists public.vacancies (
   id uuid primary key default gen_random_uuid(),

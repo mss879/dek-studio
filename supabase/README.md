@@ -6,7 +6,9 @@ the project tables is rendered **on top of** the hard-coded content.
 
 ## Careers setup
 
-For an existing DEK Studio instance with migration `0001_init_projects.sql` and its admin allowlist, run only the [careers migration](migrations/20261230085851_careers.sql) in the target Supabase project's SQL Editor. It is transactional and safe to rerun. It needs PostgreSQL 15 or later, the existing `is_admin()` and `set_updated_at()` helpers and the standard Supabase Storage schema. No sample vacancies or applications are added.
+Open the [careers migration](migrations/20261230085851_careers.sql) in the target Supabase project's SQL Editor. It uses standard Supabase Auth and Storage on PostgreSQL 15 or later. It creates missing helpers and the admin allowlist as needed, preserves existing helper implementations and does not add sample jobs or applications.
+
+If you saw error `42883` for `public.is_admin()`, use this updated file from the beginning. You do not need to reapply the project migrations. To enable a specific administrator, copy their User UID from **Authentication → Users**. In the SQL Editor copy only, replace `null` in `admin_user_id uuid := null;` with their UUID in single quotes. Leave it as `null` if the account is already listed in `public.admins`. An empty allowlist grants access to nobody. Run the entire file together. You can safely repeat it for another administrator.
 
 From the repo root, sign in to the Supabase CLI with an account that can deploy to the same project as `VITE_SUPABASE_URL`. Deploy the public upload handler before releasing the frontend.
 
